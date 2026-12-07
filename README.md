@@ -1,8 +1,7 @@
 # PreScam
 
 [![arXiv](https://img.shields.io/badge/arXiv-2605.12243-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2605.12243)
-<!-- TODO: replace # with the project page URL -->
-[![Project Page](https://img.shields.io/badge/Project-Page-4285F4?logo=googlechrome&logoColor=white)](#)
+[![Project Page](https://img.shields.io/badge/Project-Page-4285F4?logo=googlechrome&logoColor=white)](https://weixiang-sun.github.io/PreScam/)
 [![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset-FFD21E)](https://huggingface.co/datasets/Sweson/PreScam)
 
 Code for **PreScam: A Benchmark for Predicting Scam Progression from Early Conversations** (COLM 2026).
