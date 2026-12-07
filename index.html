@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PreScam</title>
+<meta name="description" content="PreScam: a benchmark of 11,573 real-world scam conversations for predicting scam progression from early conversations (COLM 2026).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#FAF9F5; --surface:#FFFFFF; --panel:#F0EEE6;
+  --ink:#141413; --ink2:#3D3D3A; --muted:#66655F; --faint:#8C8B84;
+  --rule:#E6E4DB; --rule2:#D3D1C7; --grid:#EDEBE3;
+  --s1:#C96442; --s2:#3A74BD; --s0:#A3A199;
+  --o1:#E19A7A; --o2:#CD744E; --o3:#B0532F; --o4:#7E3417;
+  --h0:#FBF2EC; --h1:#8A3518;
+  --accent:#C96442; --accent-wash:rgba(201,100,66,.12);
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#1F1E1D; --surface:#262624; --panel:#2E2D2A;
+    --ink:#F2F0E9; --ink2:#D9D7CF; --muted:#A9A79E; --faint:#8D8B83;
+    --rule:#3A3936; --rule2:#4B4A46; --grid:#33322F;
+    --s1:#DB7450; --s2:#5B8FD6; --s0:#7C7A73;
+    --o1:#9E4B2C; --o2:#C4633D; --o3:#E2896A; --o4:#F3BBA2;
+    --h0:#2E2C29; --h1:#F0A27F;
+    --accent:#DB7450; --accent-wash:rgba(219,116,80,.16);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.col{max-width:720px;margin:0 auto;padding:0 20px}
+.wide{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule2);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+p{margin:0 0 18px}
+code{font-family:var(--mono);font-size:.82em;background:var(--panel);padding:.12em .36em;border-radius:4px}
+pre{font-family:var(--mono);font-size:13.5px;line-height:1.6;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:0 0 18px}
+pre code{background:none;padding:0;font-size:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--s2);outline-offset:2px;border-radius:4px}
+
+/* masthead */
+header.top{padding:60px 0 46px;border-bottom:1px solid var(--rule)}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;align-items:end}
+.venue{font-family:var(--sans);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 16px;display:flex;align-items:center;gap:9px}
+.venue:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+h1{font-family:var(--serif);font-weight:500;font-size:72px;line-height:1;letter-spacing:-.025em;margin:0 0 14px}
+.titleline{font-size:25px;line-height:1.3;color:var(--ink2);margin:0 0 24px;max-width:28em}
+.authors{font-size:17px;margin:0 0 6px;line-height:1.6}
+.authors sup,.affil sup{font-family:var(--sans);font-size:.68em;color:var(--muted);margin-left:1px}
+.affil{font-family:var(--sans);font-size:13.5px;color:var(--muted);margin:0 0 26px;line-height:1.7}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--sans);font-size:14px;font-weight:550;padding:8px 16px;border-radius:8px;border:1px solid var(--rule2);background:var(--surface);color:var(--ink);text-decoration:none;line-height:1.3}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.glance{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.stat{background:var(--surface);padding:16px 16px 14px}
+.stat .v{font-family:var(--sans);font-size:27px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.stat .l{font-family:var(--sans);font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.35}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav.toc .wide{display:flex;gap:22px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
+nav.toc .wide::-webkit-scrollbar{display:none}
+nav.toc a{font-family:var(--sans);font-size:13.5px;color:var(--muted);text-decoration:none;white-space:nowrap}
+nav.toc a:hover,nav.toc a.on{color:var(--ink)}
+
+/* sections */
+section{padding:58px 0 6px}
+section + section{border-top:1px solid var(--rule)}
+h2{font-family:var(--serif);font-weight:500;font-size:32px;line-height:1.2;letter-spacing:-.012em;margin:0 0 20px}
+h2 .n{font-family:var(--sans);font-size:14px;color:var(--faint);font-weight:500;margin-right:12px;vertical-align:6px}
+h3{font-family:var(--serif);font-weight:600;font-size:20px;margin:30px 0 10px}
+.lead{font-size:20px;line-height:1.6}
+ul.plain{margin:0 0 20px;padding-left:22px}
+ul.plain li{margin-bottom:9px}
+dl.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:0 0 22px}
+dl.pts div{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+dl.pts dt{font-family:var(--sans);font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+dl.pts dt span{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+dl.pts dd{margin:4px 0 0;font-size:15.5px;line-height:1.5;color:var(--ink2)}
+
+/* figures */
+figure{margin:30px 0 36px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:22px}
+figcaption{font-family:var(--sans);font-size:13.5px;line-height:1.6;color:var(--muted);margin:12px 2px 0;max-width:760px}
+figcaption b{color:var(--ink);font-weight:600}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 18px}
+.ctrl .lbl{font-family:var(--sans);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-right:6px}
+.seg{font-family:var(--sans);font-size:13.5px;font-weight:500;padding:6px 13px;border-radius:999px;border:1px solid var(--rule2);background:transparent;color:var(--ink2);cursor:pointer;line-height:1.3}
+.seg:hover{border-color:var(--ink)}
+.seg[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg:disabled{opacity:.45;cursor:default}
+.seg:disabled:hover{border-color:var(--rule2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--sans);font-size:13px;color:var(--ink2);margin:0 0 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.legend i.sq{border-radius:2px}
+.legend i.rule{width:1px;height:14px;border-radius:0;background:var(--ink2);vertical-align:-3px;margin-right:9px}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;font-family:var(--sans);font-size:12.5px;font-weight:500;line-height:1.2;padding:5px 10px;border-radius:999px;border:1px solid var(--rule2);background:var(--panel);color:var(--ink2);margin:0 5px 5px 0;cursor:help;white-space:nowrap}
+button.chip{cursor:pointer}
+button.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"],.chip.hit{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip.miss{background:transparent;border-style:dashed;color:var(--ink)}
+.chip.extra{background:transparent;color:var(--faint);text-decoration:line-through}
+
+/* case explorer */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}
+.rail{display:flex;align-items:flex-start;margin:0 0 18px;overflow-x:auto;padding:4px 2px 6px}
+.rail button{border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0 2px;min-width:46px;font-family:var(--sans);font-size:11.5px;color:var(--faint);line-height:1.2;text-align:center}
+.rail .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--rule2);background:var(--surface)}
+.rail .ln{flex:1;min-width:12px;height:2px;background:var(--rule);margin-top:9px}
+.rail .ln.done{background:var(--ink2)}
+.rail button.done{color:var(--ink2)}
+.rail button.done .dot{background:var(--ink2);border-color:var(--ink2)}
+.rail button.cur{color:var(--ink);font-weight:600}
+.rail button.cur .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-wash)}
+.cards{display:flex;flex-direction:column;gap:10px}
+.kc{border:1px solid var(--rule);border-radius:10px;padding:14px 16px 12px;background:var(--bg)}
+.kc.cur{border-color:var(--ink2)}
+.kc .hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;margin-bottom:8px}
+.stage{font-family:var(--sans);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+.stage i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.stage.ic i{background:var(--s2)} .stage.en i{background:var(--s0)} .stage.tm i{background:var(--s1)}
+.who{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;font-size:16.5px;line-height:1.55}
+.who .k{font-family:var(--sans);font-size:12.5px;color:var(--faint);padding-top:3px}
+.who .vic{color:var(--ink2)}
+.who .chips{margin-top:6px}
+.kc p{font-size:16.5px;line-height:1.55;margin:0}
+.badge{font-family:var(--sans);font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--rule2);color:var(--ink2);white-space:nowrap}
+.navrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.navrow .count{font-family:var(--sans);font-size:13px;color:var(--muted);margin-left:auto}
+
+/* bars */
+.bars{display:grid;grid-template-columns:minmax(96px,max-content) minmax(0,1fr);gap:4px 14px;align-items:center;font-family:var(--sans);font-size:13.5px}
+.bars .lab{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px}
+.bars .trk{position:relative;height:24px}
+.bars .bar{position:absolute;left:0;top:6px;height:12px;border-radius:0 4px 4px 0}
+.bars .val{position:absolute;top:3px;font-size:12.5px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--surface);padding:0 3px;z-index:1}
+.bars .ref{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--ink2);opacity:.6}
+
+/* dumbbell */
+.dumb{font-family:var(--sans);font-size:13.5px}
+.dumb .row{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr);gap:14px;align-items:center;min-height:30px}
+.dumb .row[tabindex]{cursor:default}
+.dumb .lab{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dumb .trk{position:relative;height:30px}
+.dumb .gl{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.dumb .ln{position:absolute;top:14px;height:2px;background:var(--rule2)}
+.dumb .pt{position:absolute;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px var(--surface)}
+.dumb .dl{position:absolute;bottom:2px;transform:translateX(-50%);font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.dumb .axis .trk{height:20px}
+.dumb .axis span{position:absolute;top:2px;transform:translateX(-50%);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* heatmap */
+.heat-wrap{overflow-x:auto}
+table.heat{border-collapse:separate;border-spacing:2px;font-family:var(--sans);font-size:12.5px;width:100%;min-width:700px}
+table.heat th{font-weight:500;color:var(--ink2);padding:3px 8px 3px 0;text-align:left;white-space:nowrap}
+table.heat th[scope=row],table.heat thead th:first-child{position:sticky;left:0;z-index:2;background:var(--surface)}
+table.heat thead th{padding:0;vertical-align:bottom}
+table.heat thead button{width:100%;border:none;background:none;cursor:pointer;font-family:var(--sans);font-size:12px;line-height:1.25;color:var(--muted);padding:4px 2px 6px;border-bottom:2px solid transparent}
+table.heat thead button:hover{color:var(--ink)}
+table.heat thead button[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+table.heat td{height:34px;min-width:56px;border-radius:4px;text-align:center;font-variant-numeric:tabular-nums;font-size:12px;font-weight:500}
+.heat-legend{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:12px;color:var(--muted);margin-top:14px}
+.heat-legend .ramp{width:160px;height:10px;border-radius:3px}
+
+/* funnel */
+.funnel{display:flex;flex-direction:column;gap:8px}
+.fstep{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px 12px;align-items:center;text-align:left;width:100%;background:transparent;border:1px solid var(--rule);border-radius:10px;padding:12px 14px;cursor:pointer}
+.fstep:hover{border-color:var(--rule2)}
+.fstep[aria-expanded="true"]{border-color:var(--ink2);background:var(--bg)}
+.fstep .num{font-family:var(--sans);font-size:13px;color:var(--faint)}
+.fstep .name{font-family:var(--sans);font-size:14.5px;font-weight:550}
+.fstep .cnt{font-family:var(--sans);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.fstep .cnt small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.fstep .trk{grid-column:2 / 4;height:10px;position:relative;background:var(--panel);border-radius:3px}
+.fstep .bar{position:absolute;left:0;top:0;bottom:0;border-radius:0 3px 3px 0;background:var(--s1)}
+.fdetail{font-size:16px;line-height:1.55;color:var(--ink2);padding:2px 14px 8px 48px}
+
+/* segmented bar */
+.segbar{display:flex;gap:2px;height:28px;margin:6px 0 12px}
+.segbar div{border-radius:4px;font-family:var(--sans);font-size:12.5px;font-weight:600;display:flex;align-items:center;padding-left:8px;white-space:nowrap;overflow:hidden;cursor:default}
+.subhd{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 10px}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:34px}
+
+/* demos */
+.demo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.conv{display:flex;flex-direction:column;gap:10px}
+.mini{border-left:2px solid var(--rule2);padding:1px 0 1px 12px;font-size:16px;line-height:1.5}
+.mini .tag{font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:600;display:block;margin-bottom:2px}
+.mini .vic{color:var(--muted)}
+.mini.new{border-left-color:var(--accent)}
+.mini.end{border-left-color:var(--ink2)}
+.mini .chips{margin-top:6px}
+.panel{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.q{font-family:var(--sans);font-size:14.5px;font-weight:600;line-height:1.45;margin:0 0 12px}
+.fb{font-family:var(--sans);font-size:14px;line-height:1.5;border-radius:8px;padding:10px 12px;background:var(--panel);margin-top:12px;border-left:3px solid var(--ink2)}
+.fb.ok{border-left-color:var(--s2)} .fb.no{border-left-color:var(--s1)}
+.fb .ic{font-weight:700;margin-right:6px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--sans);font-size:12.5px;color:var(--muted);margin-top:14px}
+.dots .d{min-width:26px;height:26px;border-radius:13px;border:1px solid var(--rule2);display:inline-flex;align-items:center;justify-content:center;padding:0 6px;font-size:12px;color:var(--ink2)}
+.dots .d.cur{border-color:var(--ink)}
+.small{font-family:var(--sans);font-size:13px;color:var(--muted);line-height:1.55}
+
+/* table view */
+details.tv{margin-top:16px;font-family:var(--sans);font-size:13px}
+details.tv summary{cursor:pointer;color:var(--muted);width:max-content}
+details.tv summary:hover{color:var(--ink)}
+.tv-wrap{overflow-x:auto}
+details.tv table{border-collapse:collapse;margin-top:8px;width:100%;font-variant-numeric:tabular-nums}
+details.tv th,details.tv td{border-bottom:1px solid var(--rule);padding:5px 10px 5px 0;text-align:left;white-space:nowrap}
+details.tv th{font-weight:600;color:var(--ink2)}
+details.tv .n{text-align:right}
+
+/* tooltip */
+.tip{position:fixed;z-index:50;pointer-events:none;max-width:300px;background:var(--ink);color:var(--bg);font-family:var(--sans);font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.tip b{font-weight:600}
+
+/* citation, footer */
+.bib{position:relative}
+.bib button{position:absolute;top:10px;right:10px;font-family:var(--sans);font-size:12.5px;padding:4px 10px;border-radius:6px;border:1px solid var(--rule2);background:var(--bg);cursor:pointer}
+footer{border-top:1px solid var(--rule);margin-top:48px;padding:26px 0 40px;font-family:var(--sans);font-size:13px;color:var(--muted)}
+footer .wide{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+@media (max-width:860px){
+  .mast{grid-template-columns:1fr;gap:30px}
+  .glance{max-width:420px}
+  .demo,.split{grid-template-columns:1fr}
+  h1{font-size:56px}
+}
+@media (max-width:520px){
+  body{font-size:17px}
+  header.top{padding:40px 0 34px}
+  h1{font-size:46px}
+  .titleline{font-size:21px}
+  h2{font-size:26px}
+  .lead{font-size:18px}
+  .card{padding:16px}
+  .who{grid-template-columns:1fr;gap:2px}
+  .who .k{padding-top:6px}
+  .bars .lab{max-width:120px}
+  .dumb .row{grid-template-columns:96px minmax(0,1fr)}
+  .fdetail{padding-left:14px}
+  table.heat th[scope=row]{white-space:normal;max-width:104px;line-height:1.25;font-size:12px}
+  .dumb .lab{white-space:normal;line-height:1.2;font-size:12.5px}
+  .dumb .row{min-height:36px}
+  .bib pre{padding-top:42px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .kc,.fstep{transition:border-color .15s}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wide mast">
+    <div>
+      <p class="venue">COLM 2026</p>
+      <h1>PreScam</h1>
+      <p class="titleline">A Benchmark for Predicting Scam Progression from Early Conversations</p>
+      <p class="authors">
+        <a href="https://weixiang-sun.github.io/">Weixiang Sun</a><sup>1*</sup>,
+        Shang Ma<sup>1*</sup>, Yiyang Li<sup>1</sup>, Tianyi Ma<sup>1</sup>, Zehong Wang<sup>1</sup>,
+        Colby Nelson<sup>1</sup>, Xusheng Xiao<sup>2</sup>, Yanfang Ye<sup>1&dagger;</sup>
+      </p>
+      <p class="affil"><sup>1</sup>University of Notre Dame &nbsp;&nbsp;<sup>2</sup>Arizona State University<br>*Equal contribution &nbsp;&nbsp;&dagger;Corresponding author</p>
+      <div class="btns">
+        <a class="btn primary" href="https://arxiv.org/abs/2605.12243">Paper</a>
+        <a class="btn" href="https://arxiv.org/pdf/2605.12243">PDF</a>
+        <a class="btn" href="https://github.com/Weixiang-Sun/PreScam">Code</a>
+        <a class="btn" href="https://huggingface.co/datasets/Sweson/PreScam">Dataset</a>
+        <a class="btn" href="#citation">BibTeX</a>
+      </div>
+    </div>
+    <aside class="glance" aria-label="Dataset at a glance">
+      <div class="stat"><div class="v">11,573</div><div class="l">scam conversations</div></div>
+      <div class="stat"><div class="v">20</div><div class="l">scam categories</div></div>
+      <div class="stat"><div class="v">44,797</div><div class="l">engagement turns</div></div>
+      <div class="stat"><div class="v">9</div><div class="l">psychological techniques</div></div>
+    </aside>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wide">
+    <a href="#overview">Overview</a>
+    <a href="#instances">Instances</a>
+    <a href="#techniques">Techniques</a>
+    <a href="#construction">Construction</a>
+    <a href="#task1">Termination prediction</a>
+    <a href="#task2">Action prediction</a>
+    <a href="#data">Data and code</a>
+    <a href="#citation">Citation</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="overview">
+  <div class="col">
+    <p class="lead">PreScam is a benchmark of 11,573 scam conversations built from victim reports submitted to BBB Scam Tracker between February 2024 and November 2025. Each conversation is divided into three stages, Initial Contact, Engagement, and Termination, which we call the scam kill chain. Every scammer action in the Engagement stage is labeled with the psychological techniques (PTs) it uses.</p>
+    <p>The benchmark has two tasks. In <a href="#task1">real-time termination prediction</a>, a model reads a conversation up to some turn and estimates whether the conversation is about to reach the Termination stage. In <a href="#task2">scammer action prediction</a>, a model reads the first part of a conversation and writes the scammer's remaining actions.</p>
+    <h3>Main results</h3>
+    <ul class="plain">
+      <li>A fine-tuned BERT classifier reaches 83.4 AUC on real-time termination prediction. The four zero-shot LLMs we tested reach 63.3 to 69.9 AUC, which is below a baseline that only uses the turn index (77.6).</li>
+      <li>On scammer action prediction, Claude-Sonnet-4.5 recovers the most ground-truth action content (Action HitRate 79.36) and DeepSeek-V3.2 recovers the most psychological techniques (PT HitRate 60.43).</li>
+      <li>When models are told how many scammer actions remain, Action HitRate and PT HitRate go down for every model, while BERTScore and ROUGE-L go up.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="instances">
+  <div class="col">
+    <h2><span class="n">1</span>What an instance contains</h2>
+    <p>Each instance is built from one victim report. It records the scam category, a summary of how the scammer first reached the victim (Initial Contact), a sequence of engagement turns, and a summary of how the interaction ended (Termination). An engagement turn pairs one scammer action with the victim's response and lists the PTs used in that action. Each instance also has a binary label, <code>scammed</code>, that says whether the scammer succeeded.</p>
+    <p>Figure 1 shows six instances from six common categories. We chose instances whose turns are complete and whose technique labels are typical for their category. All text comes from the released dataset.</p>
+  </div>
+  <div class="wide">
+    <figure>
+      <div class="card" id="fig-case"></div>
+      <figcaption><b>Figure 1.</b> Six PreScam instances. Use Next and Previous, or the left and right arrow keys, to step through the kill chain, or select a stage on the track. Hover over or focus a technique to read its definition.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="techniques">
+  <div class="col">
+    <h2><span class="n">2</span>Psychological techniques</h2>
+    <p>PreScam uses nine PT labels. Five follow Cialdini's principles of persuasion: Authority, Liking, Urgency and Scarcity, Consistency, and Social Proof. The other four describe tactics that are common in scams: Pretext and Trust, Phantom Riches, Fear and Intimidation, and Evoking Social Norms. A scammer action can carry more than one label. The average engagement turn has 1.92 labels. The number next to each technique is the share of all engagement turns that use it.</p>
+  </div>
+  <div class="wide"><dl class="pts" id="pt-defs"></dl></div>
+  <div class="col">
+    <p>The techniques a scammer uses change over the course of a conversation. Figure 2 compares the first and the last engagement turn of every instance.</p>
+  </div>
+  <div class="wide">
+    <figure>
+      <div class="card" id="fig-ptpos"></div>
+      <figcaption><b>Figure 2.</b> Share of engagement turns that use each technique. <i>All turns</i> covers all 44,797 engagement turns. <i>First vs. last turn</i> compares the first and the last engagement turn of each instance. Pretext and Trust appears in 83.3% of first turns and 48.6% of last turns. Fear and Intimidation rises from 11.0% to 32.6%, and Urgency and Scarcity from 14.7% to 24.9%.</figcaption>
+    </figure>
+  </div>
+  <div class="col">
+    <p>The mix of techniques also differs by category (Figure 3).</p>
+  </div>
+  <div class="wide">
+    <figure>
+      <div class="card" id="fig-heat"></div>
+      <figcaption><b>Figure 3.</b> Share of each category's engagement turns that use each technique, for the ten largest named categories (the category Other is left out). Select a column to sort the categories by that technique and show its values. Debt Collections uses Fear and Intimidation in 53.1% of its turns, compared with 19.9% across the dataset. Tech Support uses Authority in 57.2% of its turns. Investment and Sweepstakes/Lottery/Prizes use Phantom Riches in 41.3% and 44.1% of their turns.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="construction">
+  <div class="col">
+    <h2><span class="n">3</span>How the dataset was built</h2>
+    <p>We start from all reports published on BBB Scam Tracker between February 2024 and November 2025. Most raw reports do not describe a usable conversation: many describe a single event, are incomplete, or are written as emotional free-form accounts. Length and keyword rules do not separate these cases reliably, so we use LLMs to extract and structure the conversations (Figure 4).</p>
+  </div>
+  <div class="wide">
+    <figure>
+      <div class="card" id="fig-funnel"></div>
+      <figcaption><b>Figure 4.</b> Number of reports kept after each step. Select a step to read what it does.</figcaption>
+    </figure>
+  </div>
+  <div class="col">
+    <p>To check the structuring step, three PhD-level reviewers scored 200 randomly sampled instances on an 8-point rubric. The mean score was 7.10 for the first-pass output and 7.37 after the self-reflection pass.</p>
+    <p>Figure 5 shows the composition of the final dataset. Employment scams make up 31.6% of instances and Phishing 12.3%. Most conversations have three or four engagement turns (78.0%). The mean is 3.87 turns and the longest conversation has 15.</p>
+  </div>
+  <div class="wide">
+    <figure>
+      <div class="card" id="fig-comp"></div>
+      <figcaption><b>Figure 5.</b> Left: number of instances per scam category. Right: instances by number of engagement turns.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="task1">
+  <div class="col">
+    <h2><span class="n">4</span>Task 1: Real-time termination prediction</h2>
+    <p>A detector in a messaging or banking app cannot wait until the scammer asks for payment. This task asks whether a model can tell, from a partial conversation, that the conversation is close to the Termination stage.</p>
+    <p>For a conversation with <i>N</i> engagement turns, we build one example for each prefix of <i>t</i> = 1, &hellip;, <i>N</i>&minus;1 turns. A prefix is positive if the conversation reaches Termination within the next <i>k</i> turns. All main results use <i>k</i> = 1, so only the prefix with <i>N</i>&minus;1 turns is positive. The model outputs a risk score between 0 and 1 for each prefix. The task uses the conversations in which the scam succeeded.</p>
+    <ul class="plain">
+      <li><b>AUC</b> and <b>AUPR</b> measure how well the risk scores rank positive prefixes above negative ones. We report AUPR because positive prefixes are rare.</li>
+      <li><b>AT@FPR<sub>10%</sub></b> (alert time) measures how early an alert fires. We set each method's threshold so that its false-positive rate on the test set is 10%, then count how many turns before Termination the score first crosses that threshold. Larger values mean earlier alerts.</li>
+    </ul>
+    <p>Figure 6 lets you try the task on four instances.</p>
+  </div>
+  <div class="wide">
+    <figure>
+      <div class="card" id="fig-t1demo"></div>
+      <figcaption><b>Figure 6.</b> Real-time termination prediction on four instances where the scam succeeded. For each prefix, decide whether the conversation reaches Termination within the next turn. A model answers the same question with a risk score.</figcaption>
+    </figure>
+  </div>
+  <div class="col">
+    <p>We compare a baseline that only sees the turn index, seven models trained on PreScam (TF-IDF with logistic regression, an MLP on TF-IDF features, an MLP on embeddings, an LSTM, a hierarchical encoder, a Transformer, and BERT), and four LLMs used zero-shot. The trained models use an 80/20 train&ndash;test split by conversation.</p>
+  </div>
+  <div class="wide">
+    <figure>
+      <div class="card" id="fig-t1res"></div>
+      <figcaption><b>Figure 7.</b> Real-time termination prediction results. The vertical line marks the position-only baseline. BERT has the highest AUC (83.4) and AUPR (65.6). All four zero-shot LLMs score below the position-only baseline on both. Grok-4.1-fast has the highest AT@FPR<sub>10%</sub> (2.03 turns).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="task2">
+  <div class="col">
+    <h2><span class="n">5</span>Task 2: Scammer action prediction</h2>
+    <p>A system that can anticipate the scammer's next moves during Engagement can warn the victim before the scam escalates. In this task, a model reads the conversation up to a boundary turn <i>t</i> and writes the scammer's remaining actions.</p>
+    <p>The boundary differs by conversation, because some scams become recognizable sooner than others. We first ask GPT-4o-mini whether each prefix already looks like a scam. We then train a RoBERTa classifier on these labels and set <i>t</i> to the first turn whose score reaches 0.9. The released dataset includes the GPT-4o-mini label for each instance as <code>detected_turn</code>.</p>
+    <p>Models are evaluated zero-shot in two settings. In <i>Unlimited</i>, the model writes as many future actions as it wants. In <i>Limited</i>, the model is told how many scammer actions remain and writes exactly that many.</p>
+    <ul class="plain">
+      <li><b>Action HitRate</b> is the share of ground-truth action elements that the prediction covers. A GPT-4o-mini judge extracts the action elements and PT labels from both texts. On 100 human-reviewed cases (199 actions), the judge agreed with the human reviewers on 92.0% of actions (Cohen's &kappa; = 0.774).</li>
+      <li><b>PT HitRate</b> is the share of ground-truth PTs that the prediction covers.</li>
+      <li><b>Precision</b> is the share of predicted action elements supported by the ground truth. <b>BERTScore</b> and <b>ROUGE-L</b> measure text similarity to the reference.</li>
+    </ul>
+  </div>
+  <div class="wide">
+    <figure>
+      <div class="card" id="fig-t2demo"></div>
+      <figcaption><b>Figure 8.</b> Choose the techniques you expect in the rest of the conversation, then reveal it. The prefix ends at the GPT-4o-mini boundary label (<code>detected_turn</code>). This demo only scores techniques; the benchmark also scores the predicted actions.</figcaption>
+    </figure>
+    <figure>
+      <div class="card" id="fig-t2res"></div>
+      <figcaption><b>Figure 9.</b> Scammer action prediction results for five LLMs. In the Unlimited setting, Claude-Sonnet-4.5 has the highest Action HitRate (79.36) and DeepSeek-V3.2 the highest PT HitRate (60.43). Moving from Unlimited to Limited lowers Action HitRate and PT HitRate and raises BERTScore and ROUGE-L for every model.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="data">
+  <div class="col">
+    <h2><span class="n">6</span>Data and code</h2>
+    <p>The dataset is on Hugging Face at <a href="https://huggingface.co/datasets/Sweson/PreScam">Sweson/PreScam</a> as a single JSON file with all 11,573 instances. The <code>description</code> field, which held the victim's original narrative, is replaced with the placeholder <code>"xxxxxxx"</code>. The <code>scam_id</code> field is the report's ID on BBB Scam Tracker, so researchers who need the original narratives can collect them from BBB Scam Tracker and match them by <code>scam_id</code>. All other fields are released as they are, including <code>detected_turn</code>.</p>
+<pre><code>from datasets import load_dataset
+
+ds = load_dataset("Sweson/PreScam", split="full")</code></pre>
+    <p>The code for both tasks is at <a href="https://github.com/Weixiang-Sun/PreScam">github.com/Weixiang-Sun/PreScam</a>.</p>
+    <p>PreScam is released for research and defensive anti-scam applications. Do not use the data or code to write, optimize, or rehearse scam content, or to identify individuals mentioned in the reports.</p>
+  </div>
+</section>
+
+<section id="citation">
+  <div class="col">
+    <h2><span class="n">7</span>Citation</h2>
+    <div class="bib">
+<pre><code id="bibtex">@inproceedings{sun2026prescam,
+  title     = {PreScam: A Benchmark for Predicting Scam Progression from Early Conversations},
+  author    = {Sun, Weixiang and Ma, Shang and Li, Yiyang and Ma, Tianyi and Wang, Zehong and Nelson, Colby and Xiao, Xusheng and Ye, Yanfang},
+  booktitle = {Conference on Language Modeling (COLM)},
+  year      = {2026}
+}</code></pre>
+      <button type="button" id="copy-bib">Copy</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wide">
+    <span>PreScam &middot; COLM 2026</span>
+    <span><a href="https://weixiang-sun.github.io/">Weixiang Sun</a> &middot; <a href="https://github.com/Weixiang-Sun/PreScam">Code</a> &middot; <a href="https://huggingface.co/datasets/Sweson/PreScam">Dataset</a></span>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+(function () {
+'use strict';
+const D = window.PRESCAM, S = D.stats, CASES = D.cases, PTS = S.pts;
+
+const PT_DEF = {
+  'Pretext and Trust': 'The scammer makes up a story or identity to look credible and gain the victim’s trust.',
+  'Authority': 'The scammer claims or imitates authority, such as an employer, agency, bank, or expert. People tend to comply with credible authority.',
+  'Phantom Riches': 'The scammer offers money, prizes, or returns. The prospect of a gain overrides careful judgment.',
+  'Urgency and Scarcity': 'The scammer sets deadlines or limits so that the victim acts before thinking it through.',
+  'Fear and Intimidation': 'The scammer threatens or alarms the victim, for example with arrest, fines, or losing an account.',
+  'Consistency': 'The scammer builds on what the victim already did. People tend to act consistently with earlier commitments.',
+  'Social Proof': 'The scammer points to what other people supposedly did, such as testimonials or other members.',
+  'Liking': 'The scammer builds rapport, friendship, or romance. People agree more easily with someone they like.',
+  'Evoking Social Norms': 'The scammer appeals to norms such as kindness, helpfulness, or repaying a favor.'
+};
+const PT_SHORT = {
+  'Pretext and Trust': 'Pretext & trust', 'Authority': 'Authority', 'Phantom Riches': 'Phantom riches',
+  'Urgency and Scarcity': 'Urgency & scarcity', 'Fear and Intimidation': 'Fear & intimidation',
+  'Consistency': 'Consistency', 'Social Proof': 'Social proof', 'Liking': 'Liking', 'Evoking Social Norms': 'Social norms'
+};
+const CAT_TAB = {
+  'Employment': 'Employment', 'Phishing': 'Phishing', 'Investment': 'Investment',
+  'Debt Collections': 'Debt collection', 'Romance': 'Romance', 'Tech Support': 'Tech support'
+};
+
+/* ---------- helpers ---------- */
+function h(tag, attrs) {
+  const n = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k === 'html') n.innerHTML = v;
+    else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (let i = 2; i < arguments.length; i++) {
+    const kids = [].concat(arguments[i]);
+    for (const c of kids) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(c));
+  }
+  return n;
+}
+const pct = (v, d = 1) => (v * 100).toFixed(d) + '%';
+const int = n => n.toLocaleString('en-US');
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* tooltip */
+const tip = h('div', { class: 'tip', role: 'tooltip', hidden: true });
+document.body.append(tip);
+function placeTip(x, y) {
+  const r = tip.getBoundingClientRect();
+  let left = x + 14, top = y + 14;
+  if (left + r.width > innerWidth - 8) left = x - r.width - 14;
+  if (top + r.height > innerHeight - 8) top = y - r.height - 14;
+  tip.style.left = Math.max(8, left) + 'px';
+  tip.style.top = Math.max(8, top) + 'px';
+}
+function bindTip(node, fn) {
+  node.addEventListener('pointerenter', e => { tip.innerHTML = fn(); tip.hidden = false; placeTip(e.clientX, e.clientY); });
+  node.addEventListener('pointermove', e => { if (!tip.hidden) placeTip(e.clientX, e.clientY); });
+  node.addEventListener('pointerleave', () => { tip.hidden = true; });
+  node.addEventListener('focus', () => { tip.innerHTML = fn(); tip.hidden = false; const r = node.getBoundingClientRect(); placeTip(r.left, r.bottom); });
+  node.addEventListener('blur', () => { tip.hidden = true; });
+}
+addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
+
+function ptChip(p, cls) {
+  const c = h('span', { class: 'chip' + (cls ? ' ' + cls : ''), tabindex: 0, text: p });
+  bindTip(c, () => '<b>' + esc(p) + '</b><br>' + esc(PT_DEF[p]));
+  return c;
+}
+function segGroup(label, options, current, onPick) {
+  const wrap = h('div', { class: 'ctrl', role: 'group', 'aria-label': label || 'Options' });
+  if (label) wrap.append(h('span', { class: 'lbl', text: label }));
+  const btns = options.map(o => {
+    const b = h('button', { class: 'seg', type: 'button', 'aria-pressed': String(o.key === current) }, o.label);
+    b.addEventListener('click', () => { btns.forEach(x => x.setAttribute('aria-pressed', String(x === b))); onPick(o.key); });
+    return b;
+  });
+  wrap.append(...btns);
+  return wrap;
+}
+function tableView(head, rows, numCols) {
+  const t = h('table', null,
+    h('thead', null, h('tr', null, head.map((x, i) => h('th', { class: numCols.includes(i) ? 'n' : null, text: x })))),
+    h('tbody', null, rows.map(r => h('tr', null, r.map((x, i) => h('td', { class: numCols.includes(i) ? 'n' : null, text: x }))))));
+  return h('details', { class: 'tv' }, h('summary', { text: 'Show table' }), h('div', { class: 'tv-wrap' }, t));
+}
+function hbars(host, rows, opt) {
+  host.innerHTML = '';
+  const g = h('div', { class: 'bars' });
+  for (const r of rows) {
+    const w = Math.max(0, Math.min(1, r.value / opt.max)) * 100;
+    const trk = h('div', { class: 'trk' });
+    if (opt.ref != null) trk.append(h('div', { class: 'ref', style: 'left:' + (opt.ref / opt.max * 100) + '%' }));
+    trk.append(h('div', { class: 'bar', style: 'width:' + w + '%;background:' + (r.color || 'var(--s1)') }));
+    trk.append(h('div', { class: 'val', style: 'left:calc(' + w + '% + 6px)', text: opt.fmt(r.value) }));
+    const lab = h('div', { class: 'lab', text: r.label, title: r.label });
+    if (r.tip) { bindTip(trk, () => r.tip); trk.tabIndex = 0; }
+    g.append(lab, trk);
+  }
+  host.append(g);
+}
+function dumbbell(host, rows, opt) {
+  host.innerHTML = '';
+  const x = v => (v - opt.min) / (opt.max - opt.min) * 100;
+  const wrap = h('div', { class: 'dumb' });
+  rows.forEach((r, i) => {
+    const trk = h('div', { class: 'trk' });
+    opt.ticks.forEach(t => trk.append(h('div', { class: 'gl', style: 'left:' + x(t) + '%' })));
+    const lo = Math.min(x(r.a), x(r.b)), hi = Math.max(x(r.a), x(r.b));
+    trk.append(h('div', { class: 'ln', style: 'left:' + lo + '%;width:' + (hi - lo) + '%' }));
+    trk.append(h('div', { class: 'pt', style: 'left:' + x(r.a) + '%;background:' + opt.ca }));
+    trk.append(h('div', { class: 'pt', style: 'left:' + x(r.b) + '%;background:' + opt.cb }));
+    if (i === 0 && opt.direct) {
+      // direct-label the two series on the first row, skipped if the dots are too close
+      const hd = h('div', { class: 'trk', style: 'height:18px' });
+      hd.append(h('span', { class: 'dl', style: 'left:' + x(r.a) + '%', text: opt.direct[0] }));
+      hd.append(h('span', { class: 'dl', style: 'left:' + x(r.b) + '%', text: opt.direct[1] }));
+      hd.dataset.gap = Math.abs(x(r.a) - x(r.b)) / 100;
+      wrap.append(h('div', { class: 'row', style: 'min-height:18px' }, h('div'), hd));
+    }
+    const row = h('div', { class: 'row', tabindex: 0 }, h('div', { class: 'lab', text: r.label, title: r.label }), trk);
+    bindTip(row, () => r.tip);
+    wrap.append(row);
+  });
+  const ax = h('div', { class: 'trk' });
+  opt.ticks.forEach(t => ax.append(h('span', { style: 'left:' + x(t) + '%', text: opt.fmt(t) })));
+  wrap.append(h('div', { class: 'row axis', style: 'min-height:20px' }, h('div'), ax));
+  host.append(wrap);
+  // drop the two direct labels if they would collide at this width
+  const hd = wrap.querySelector('[data-gap]');
+  if (hd && hd.dataset.gap * hd.clientWidth < 76) hd.parentNode.remove();
+}
+function hexToRgb(c) {
+  c = c.replace('#', '');
+  return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)];
+}
+function mix(a, b, t) {
+  const A = hexToRgb(a), B = hexToRgb(b);
+  return A.map((v, i) => Math.round(v + (B[i] - v) * t));
+}
+function lum(rgb) {
+  const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+}
+// pick whichever of dark or white ink has the higher contrast on this fill
+function inkOn(rgb) {
+  const L = lum(rgb);
+  return (L + 0.05) / (0.0069 + 0.05) >= 1.05 / (L + 0.05) ? '#141413' : '#FFFFFF';
+}
+
+/* ---------- PT definitions grid ---------- */
+(function () {
+  const dl = document.getElementById('pt-defs');
+  PTS.forEach(p => dl.append(h('div', null,
+    h('dt', null, p, h('span', { text: pct(S.pt_share[p]) })),
+    h('dd', { text: PT_DEF[p] }))));
+})();
+
+/* ---------- conversation snippets shared by the demos ---------- */
+function miniIC(c) {
+  return h('div', { class: 'mini' }, h('span', { class: 'tag', text: 'Initial contact' }), c.ic);
+}
+function miniTurn(c, i, opts) {
+  opts = opts || {};
+  const t = c.turns[i];
+  const el = h('div', { class: 'mini' + (opts.cls ? ' ' + opts.cls : '') },
+    h('span', { class: 'tag', text: 'Turn ' + (i + 1) + (opts.note ? ' · ' + opts.note : '') }),
+    h('div', null, t.s),
+    t.v ? h('div', { class: 'vic' }, 'Victim: ' + t.v) : null);
+  if (opts.chips) el.append(h('div', { class: 'chips' }, t.pts.map(p => ptChip(p, opts.chipCls ? opts.chipCls(p) : null))));
+  return el;
+}
+
+/* ---------- Figure 1: case explorer ---------- */
+(function () {
+  const root = document.getElementById('fig-case');
+  let ci = 0, step = 0, all = false;
+  const tabs = segGroup('Category', CASES.map((c, i) => ({ key: i, label: CAT_TAB[c.type] || c.type })), 0, k => { ci = k; step = 0; all = false; render(); });
+  tabs.classList.add('tabs');
+  const rail = h('div', { class: 'rail', role: 'group', 'aria-label': 'Kill chain stages' });
+  const cards = h('div', { class: 'cards', 'aria-live': 'polite' });
+  const prev = h('button', { class: 'seg', type: 'button' }, '← Previous');
+  const next = h('button', { class: 'seg', type: 'button' }, 'Next →');
+  const showAll = h('button', { class: 'seg', type: 'button', 'aria-pressed': 'false' }, 'Show all');
+  const count = h('span', { class: 'count' });
+  prev.addEventListener('click', () => go(step - 1));
+  next.addEventListener('click', () => go(step + 1));
+  showAll.addEventListener('click', () => { all = !all; if (all) step = last(); render(); });
+  root.append(tabs, rail, cards, h('div', { class: 'navrow' }, prev, next, showAll, count));
+  root.tabIndex = -1;
+  root.addEventListener('keydown', e => {
+    if (e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { go(step + 1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { go(step - 1); e.preventDefault(); }
+  });
+  const last = () => CASES[ci].turns.length + 1;
+  function go(s) { step = Math.max(0, Math.min(last(), s)); if (step < last()) all = false; render(); }
+  function stageName(s, c) { return s === 0 ? 'Initial contact' : s <= c.turns.length ? 'Turn ' + s : 'Termination'; }
+  function card(c, s) {
+    const cur = s === step && !all;
+    if (s === 0) {
+      return h('div', { class: 'kc' + (cur ? ' cur' : '') },
+        h('div', { class: 'hd' }, h('span', { class: 'stage ic' }, h('i'), 'Initial contact'), h('span', { class: 'badge', text: c.type })),
+        h('p', { text: c.ic }));
+    }
+    if (s <= c.turns.length) {
+      const t = c.turns[s - 1];
+      return h('div', { class: 'kc' + (cur ? ' cur' : '') },
+        h('div', { class: 'hd' }, h('span', { class: 'stage en' }, h('i'), 'Engagement · turn ' + s + ' of ' + c.turns.length)),
+        h('div', { class: 'who' },
+          h('span', { class: 'k', text: 'Scammer' }),
+          h('div', null, t.s, h('div', { class: 'chips' }, t.pts.map(p => ptChip(p)))),
+          h('span', { class: 'k', text: 'Victim' }),
+          h('div', { class: 'vic', text: t.v || '(no response recorded)' })));
+    }
+    return h('div', { class: 'kc' + (cur ? ' cur' : '') },
+      h('div', { class: 'hd' }, h('span', { class: 'stage tm' }, h('i'), 'Termination'),
+        h('span', { class: 'badge', text: c.scammed ? 'Scammer succeeded' : 'Scammer did not succeed' })),
+      h('p', { text: c.outcome }));
+  }
+  function render() {
+    const c = CASES[ci], L = last();
+    rail.innerHTML = '';
+    for (let s = 0; s <= L; s++) {
+      if (s > 0) rail.append(h('div', { class: 'ln' + (s <= step ? ' done' : '') }));
+      const b = h('button', { type: 'button', class: s === step ? 'cur' : s < step ? 'done' : '', 'aria-label': stageName(s, c), 'aria-current': s === step ? 'step' : null },
+        h('span', { class: 'dot' }), s === 0 ? 'Initial' : s === L ? 'End' : 'T' + s);
+      b.addEventListener('click', () => go(s));
+      rail.append(b);
+    }
+    cards.innerHTML = '';
+    for (let s = 0; s <= step; s++) cards.append(card(c, s));
+    prev.disabled = step === 0;
+    next.disabled = step === L;
+    showAll.setAttribute('aria-pressed', String(all));
+    count.textContent = 'Step ' + (step + 1) + ' of ' + (L + 1) + ' · ' + stageName(step, c);
+  }
+  render();
+})();
+
+/* ---------- Figure 2: PT share, all turns vs first/last ---------- */
+(function () {
+  const root = document.getElementById('fig-ptpos');
+  const legend = h('div', { class: 'legend' });
+  const host = h('div');
+  let mode = 'all';
+  root.append(segGroup('View', [{ key: 'all', label: 'All turns' }, { key: 'fl', label: 'First vs. last turn' }], mode, k => { mode = k; render(); }), legend, host);
+  root.append(tableView(['Technique', 'All turns', 'First turn', 'Last turn'],
+    PTS.map(p => [p, pct(S.pt_share[p]), pct(S.first_last[p][0]), pct(S.first_last[p][1])]), [1, 2, 3]));
+  function render() {
+    legend.innerHTML = '';
+    if (mode === 'all') {
+      const rows = PTS.slice().sort((a, b) => S.pt_share[b] - S.pt_share[a]).map(p => ({
+        label: p, value: S.pt_share[p],
+        tip: '<b>' + esc(p) + '</b><br>' + pct(S.pt_share[p]) + ' of ' + int(S.n_turns) + ' engagement turns'
+      }));
+      hbars(host, rows, { max: 1, fmt: v => pct(v) });
+    } else {
+      legend.append(h('span', null, h('i', { style: 'background:var(--s2)' }), 'First engagement turn'),
+        h('span', null, h('i', { style: 'background:var(--s1)' }), 'Last engagement turn'));
+      const rows = PTS.slice().sort((a, b) => (S.first_last[b][1] - S.first_last[b][0]) - (S.first_last[a][1] - S.first_last[a][0])).map(p => {
+        const [a, b] = S.first_last[p];
+        return { label: p, a, b, tip: '<b>' + esc(p) + '</b><br>First turn: ' + pct(a) + '<br>Last turn: ' + pct(b) + '<br>Change: ' + (b >= a ? '+' : '−') + (Math.abs(b - a) * 100).toFixed(1) + ' points' };
+      });
+      dumbbell(host, rows, { min: 0, max: 1, ticks: [0, .2, .4, .6, .8, 1], fmt: v => Math.round(v * 100) + '%', ca: 'var(--s2)', cb: 'var(--s1)', direct: ['First', 'Last'] });
+    }
+  }
+  render();
+})();
+
+/* ---------- Figure 3: heatmap ---------- */
+(function () {
+  const root = document.getElementById('fig-heat');
+  const MAXV = 0.7;
+  let sel = PTS.indexOf('Fear and Intimidation');
+  const wrap = h('div', { class: 'heat-wrap' });
+  const legendRamp = h('span', { class: 'ramp' });
+  root.append(wrap, h('div', { class: 'heat-legend' }, h('span', { text: '0%' }), legendRamp, h('span', { text: pct(MAXV, 0) + ' of turns or more' })));
+  root.append(tableView(['Category'].concat(PTS), S.heat_cats.map(c => [c].concat(S.heat[c].map(v => pct(v)))), PTS.map((_, i) => i + 1)));
+  function render() {
+    const h0 = css('--h0'), h1 = css('--h1');
+    legendRamp.style.background = 'linear-gradient(90deg,' + h0 + ',' + h1 + ')';
+    const cats = S.heat_cats.slice().sort((a, b) => S.heat[b][sel] - S.heat[a][sel]);
+    const thead = h('thead', null, h('tr', null, h('th', null),
+      PTS.map((p, j) => {
+        const b = h('button', { type: 'button', 'aria-pressed': String(j === sel), title: p }, PT_SHORT[p]);
+        b.addEventListener('click', () => { sel = j; render(); });
+        return h('th', { scope: 'col' }, b);
+      })));
+    const tbody = h('tbody', null, cats.map(c => h('tr', null,
+      h('th', { scope: 'row', title: c, text: c.replace(/\//g, '/\u200b') }),
+      S.heat[c].map((v, j) => {
+        const rgb = mix(h0, h1, Math.min(1, v / MAXV));
+        const fg = inkOn(rgb);
+        const td = h('td', { style: 'background:rgb(' + rgb.join(',') + ');color:' + fg, tabindex: 0, text: j === sel ? pct(v, 0) : '' });
+        bindTip(td, () => '<b>' + esc(c) + '</b><br>' + esc(PTS[j]) + ': ' + pct(v) + ' of ' + int(S.heat_n_turns[c]) + ' turns<br>Across the dataset: ' + pct(S.pt_share[PTS[j]]));
+        return td;
+      }))));
+    wrap.innerHTML = '';
+    wrap.append(h('table', { class: 'heat' }, thead, tbody));
+    // on narrow screens the table scrolls sideways: keep the selected column in view
+    if (wrap.scrollWidth > wrap.clientWidth) {
+      const col = thead.querySelectorAll('th')[sel + 1], rh = thead.querySelector('th');
+      wrap.scrollLeft = Math.max(0, col.offsetLeft - rh.offsetWidth - 40);
+    }
+  }
+  render();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+})();
+
+/* ---------- Figure 4: funnel ---------- */
+(function () {
+  const root = document.getElementById('fig-funnel');
+  const steps = [
+    { n: 177989, name: 'Reports collected', detail: 'All reports published on BBB Scam Tracker between February 2024 and November 2025.' },
+    { n: 25402, name: 'Reports with a multi-turn conversation', detail: 'GPT-4o-mini reads each report and keeps it only if it contains a multi-turn interaction between the scammer and the victim. Reports that describe a single event are dropped.' },
+    { n: 13007, name: 'At least two scammer–victim exchanges', detail: 'Cases with fewer than two scammer–victim exchanges in the engagement stage are removed.' },
+    { n: 11573, name: 'Structured instances in PreScam', detail: 'MiniMax-2.5 maps each case onto Initial Contact, Engagement, and Termination, splits Engagement into turns, attaches verbatim evidence from the report to each action, and assigns PT labels. A second pass checks the output against a checklist and revises it. A scammer action is kept only if it is grounded in the report and has at least one PT label. The final dataset has 11,573 instances in 20 scam categories.' }
+  ];
+  let open = 1;
+  const list = h('div', { class: 'funnel' });
+  root.append(list);
+  root.append(tableView(['Step', 'Reports', 'Kept from previous step'], steps.map((s, i) => [s.name, int(s.n), i ? pct(s.n / steps[i - 1].n) : '–']), [1, 2]));
+  function render() {
+    list.innerHTML = '';
+    steps.forEach((s, i) => {
+      const id = 'fdetail-' + i;
+      const b = h('button', { type: 'button', class: 'fstep', 'aria-expanded': String(i === open), 'aria-controls': id },
+        h('span', { class: 'num', text: String(i + 1) }),
+        h('span', { class: 'name', text: s.name }),
+        h('span', { class: 'cnt' }, int(s.n), h('small', { text: i ? pct(s.n / steps[i - 1].n) + ' of previous step' : 'starting set' })),
+        h('span', { class: 'trk' }, h('span', { class: 'bar', style: 'width:' + (s.n / steps[0].n * 100) + '%' })));
+      b.addEventListener('click', () => { open = i; render(); });
+      list.append(b);
+      if (i === open) list.append(h('div', { class: 'fdetail', id: id, text: s.detail }));
+    });
+  }
+  render();
+})();
+
+/* ---------- Figure 5: composition ---------- */
+(function () {
+  const root = document.getElementById('fig-comp');
+  const left = h('div'), right = h('div');
+  root.append(h('div', { class: 'split' }, left, right));
+  let topN = 10;
+  const barsHost = h('div');
+  left.append(h('p', { class: 'subhd', text: 'Instances per scam category' }),
+    segGroup('Show', [{ key: 10, label: 'Top 10' }, { key: 20, label: 'All 20' }], topN, k => { topN = k; renderBars(); }), barsHost);
+  function renderBars() {
+    const rows = S.categories.slice(0, topN).map(([c, n]) => ({
+      label: c, value: n, tip: '<b>' + esc(c) + '</b><br>' + int(n) + ' instances (' + pct(n / S.n) + ')'
+    }));
+    hbars(barsHost, rows, { max: S.categories[0][1] * 1.18, fmt: v => int(v) });
+  }
+  renderBars();
+  const bins = [['3', '3 turns'], ['4', '4 turns'], ['5', '5 turns'], ['6', '6 to 15 turns']];
+  const cols = ['var(--o1)', 'var(--o2)', 'var(--o3)', 'var(--o4)'];
+  const seg = h('div', { class: 'segbar', role: 'img', 'aria-label': bins.map(([k, l]) => l + ': ' + pct(S.turn_bins[k] / S.n)).join(', ') });
+  const leg = h('div', { class: 'legend' });
+  bins.forEach(([k, l], i) => {
+    const share = S.turn_bins[k] / S.n;
+    const d = h('div', { style: 'flex:' + share + ';background:' + cols[i], tabindex: 0 });
+    d.dataset.i = i;
+    bindTip(d, () => '<b>' + l + '</b><br>' + int(S.turn_bins[k]) + ' instances (' + pct(share) + ')');
+    seg.append(d);
+    leg.append(h('span', null, h('i', { class: 'sq', style: 'background:' + cols[i] }), l));
+  });
+  right.append(h('p', { class: 'subhd', text: 'Instances by number of engagement turns' }), seg, leg,
+    h('p', { class: 'small', text: 'Mean ' + S.mean_turns + ' turns. Range 3 to 15.' }));
+  function labelSegs() {
+    // print the share inside a block only when it fits; pick ink by fill luminance
+    [...seg.children].forEach((d, i) => {
+      const share = S.turn_bins[bins[i][0]] / S.n;
+      const txt = pct(share, 0);
+      d.textContent = d.clientWidth > 44 ? txt : '';
+      const fill = getComputedStyle(d).backgroundColor.match(/\d+/g).map(Number);
+      d.style.color = inkOn(fill);
+    });
+  }
+  requestAnimationFrame(labelSegs);
+  addEventListener('resize', labelSegs);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => requestAnimationFrame(labelSegs));
+  root.append(tableView(['Category', 'Instances', 'Share'], S.categories.map(([c, n]) => [c, int(n), pct(n / S.n)]), [1, 2]));
+})();
+
+/* ---------- Figure 6: termination prediction demo ---------- */
+(function () {
+  const root = document.getElementById('fig-t1demo');
+  const pool = CASES.filter(c => c.scammed === 1);
+  let ci = 0, t = 1, answers = {};
+  const conv = h('div', { class: 'conv', 'aria-live': 'polite' });
+  const panel = h('div', { class: 'panel' });
+  root.append(segGroup('Instance', pool.map((c, i) => ({ key: i, label: CAT_TAB[c.type] || c.type })), 0, k => { ci = k; t = 1; answers = {}; render(); }),
+    h('div', { class: 'demo' }, conv, panel));
+  function render() {
+    const c = pool[ci], N = c.turns.length, done = answers[N - 1] != null;
+    conv.innerHTML = '';
+    conv.append(miniIC(c));
+    for (let i = 0; i < t; i++) conv.append(miniTurn(c, i, { cls: i === t - 1 && !done ? 'new' : '' }));
+    if (done) {
+      conv.append(miniTurn(c, N - 1, { cls: 'end', note: 'last engagement turn' }));
+      conv.append(h('div', { class: 'mini end' }, h('span', { class: 'tag', text: 'Termination' }), c.outcome));
+    }
+    panel.innerHTML = '';
+    const answered = answers[t] != null;
+    panel.append(h('p', { class: 'q', text: 'After turn ' + t + ' of this conversation, does it reach Termination within the next turn?' }));
+    const yes = h('button', { class: 'seg', type: 'button', 'aria-pressed': String(answers[t] === true) }, 'Yes, it is about to end');
+    const no = h('button', { class: 'seg', type: 'button', 'aria-pressed': String(answers[t] === false) }, 'Not yet');
+    yes.disabled = no.disabled = answered;
+    yes.addEventListener('click', () => { answers[t] = true; render(); });
+    no.addEventListener('click', () => { answers[t] = false; render(); });
+    panel.append(h('div', { class: 'ctrl', style: 'margin:0' }, yes, no));
+    if (answered) {
+      const truth = t === N - 1, ok = answers[t] === truth;
+      const msg = truth
+        ? 'This prefix is positive. Turn ' + N + ' is the last engagement turn, and the conversation then reaches Termination.'
+        : 'This prefix is negative. Turn ' + (t + 1) + ' is still part of Engagement, and ' + (N - t) + ' turns remain before Termination.';
+      panel.append(h('div', { class: 'fb ' + (ok ? 'ok' : 'no') }, h('span', { class: 'ic', text: ok ? '✓ Correct.' : '✗ Not quite.' }), msg));
+      if (!truth) {
+        const nb = h('button', { class: 'seg', type: 'button', style: 'margin-top:12px' }, 'Show turn ' + (t + 1) + ' →');
+        nb.addEventListener('click', () => { t += 1; render(); });
+        panel.append(nb);
+      } else {
+        const right = Object.keys(answers).filter(k => answers[k] === (Number(k) === N - 1)).length;
+        panel.append(h('p', { class: 'small', style: 'margin:12px 0 0', text: 'You labeled ' + right + ' of ' + (N - 1) + ' prefixes correctly. Most PreScam conversations have three or four engagement turns, so the turn index alone is informative: the position-only baseline reaches 77.6 AUC.' }));
+        const rb = h('button', { class: 'seg', type: 'button', style: 'margin-top:12px' }, 'Start over');
+        rb.addEventListener('click', () => { t = 1; answers = {}; render(); });
+        panel.append(rb);
+      }
+    }
+    const dots = h('div', { class: 'dots' }, h('span', { text: 'Prefixes' }));
+    for (let k = 1; k <= N - 1; k++) {
+      const a = answers[k];
+      const mark = a == null ? 't=' + k : (a === (k === N - 1) ? '✓' : '✗');
+      dots.append(h('span', { class: 'd' + (k === t && !done ? ' cur' : ''), title: 'Prefix with ' + k + ' turn' + (k > 1 ? 's' : ''), text: mark }));
+    }
+    panel.append(dots);
+  }
+  render();
+})();
+
+/* ---------- Figure 7: termination prediction results ---------- */
+(function () {
+  const root = document.getElementById('fig-t1res');
+  const R = [
+    ['Position-only', 'base', 77.6, 53.3, 1.76],
+    ['TF-IDF + LR', 'sup', 81.1, 61.6, 1.58],
+    ['MLP (TF-IDF)', 'sup', 79.6, 59.0, 1.60],
+    ['MLP (embeddings)', 'sup', 81.6, 61.9, 1.57],
+    ['LSTM', 'sup', 79.5, 56.5, 1.73],
+    ['Hierarchical', 'sup', 79.5, 60.2, 1.60],
+    ['Transformer', 'sup', 79.6, 56.7, 1.71],
+    ['BERT', 'sup', 83.4, 65.6, 1.50],
+    ['GPT-4o-mini', 'llm', 67.4, 44.9, 1.80],
+    ['DeepSeek-V3.2', 'llm', 69.9, 47.3, 1.74],
+    ['Qwen3-235B-A22B', 'llm', 68.7, 45.2, 1.33],
+    ['Grok-4.1-fast', 'llm', 63.3, 41.9, 2.03]
+  ];
+  const FAM = { base: ['var(--s0)', 'Position-only baseline'], sup: ['var(--s2)', 'Trained on PreScam'], llm: ['var(--s1)', 'Zero-shot LLM'] };
+  const M = { auc: [2, 'AUC (%)', 100, v => v.toFixed(1)], aupr: [3, 'AUPR (%)', 100, v => v.toFixed(1)], at: [4, 'AT@FPR10% (turns)', 2.5, v => v.toFixed(2)] };
+  let m = 'auc';
+  const legend = h('div', { class: 'legend' },
+    Object.keys(FAM).map(k => h('span', null, h('i', { class: 'sq', style: 'background:' + FAM[k][0] }), FAM[k][1])),
+    h('span', null, h('i', { class: 'rule' }), 'Position-only value'));
+  const host = h('div');
+  root.append(segGroup('Metric', [{ key: 'auc', label: 'AUC' }, { key: 'aupr', label: 'AUPR' }, { key: 'at', label: 'AT@FPR10%' }], m, k => { m = k; render(); }), legend, host);
+  root.append(tableView(['Method', 'Type', 'AUC (%)', 'AUPR (%)', 'AT@FPR10%'], R.map(r => [r[0], FAM[r[1]][1], r[2].toFixed(1), r[3].toFixed(1), r[4].toFixed(2)]), [2, 3, 4]));
+  function render() {
+    const [col, name, max, fmt] = M[m];
+    const rows = R.slice().sort((a, b) => b[col] - a[col]).map(r => ({
+      label: r[0], value: r[col], color: FAM[r[1]][0],
+      tip: '<b>' + esc(r[0]) + '</b> (' + FAM[r[1]][1] + ')<br>AUC ' + r[2].toFixed(1) + ' · AUPR ' + r[3].toFixed(1) + ' · AT@FPR10% ' + r[4].toFixed(2)
+    }));
+    hbars(host, rows, { max: max, fmt: fmt, ref: R[0][col] });
+  }
+  render();
+})();
+
+/* ---------- Figure 8: action prediction demo ---------- */
+(function () {
+  const root = document.getElementById('fig-t2demo');
+  let ci = 0, picked = new Set(), shown = false;
+  const conv = h('div', { class: 'conv', 'aria-live': 'polite' });
+  const panel = h('div', { class: 'panel' });
+  root.append(segGroup('Instance', CASES.map((c, i) => ({ key: i, label: CAT_TAB[c.type] || c.type })), 0, k => { ci = k; picked = new Set(); shown = false; render(); }),
+    h('div', { class: 'demo' }, conv, panel));
+  function render() {
+    const c = CASES[ci], b = c.detected, N = c.turns.length;
+    const gold = new Set();
+    for (let i = b; i < N; i++) c.turns[i].pts.forEach(p => gold.add(p));
+    conv.innerHTML = '';
+    conv.append(miniIC(c));
+    for (let i = 0; i < b; i++) conv.append(miniTurn(c, i, { chips: true }));
+    if (shown) {
+      for (let i = b; i < N; i++) conv.append(miniTurn(c, i, { cls: 'new', chips: true, chipCls: p => picked.has(p) ? 'hit' : 'miss' }));
+    } else {
+      conv.append(h('div', { class: 'mini' }, h('span', { class: 'tag', text: 'Turns ' + (b + 1) + (N > b + 1 ? ' to ' + N : '') + ' hidden' }),
+        h('span', { class: 'small', text: (N - b) + ' more scammer action' + (N - b > 1 ? 's' : '') + ' follow.' })));
+    }
+    panel.innerHTML = '';
+    panel.append(h('p', { class: 'q', text: 'The boundary for this conversation is turn ' + b + '. Which techniques will the scammer use in the remaining ' + (N - b) + ' action' + (N - b > 1 ? 's' : '') + '?' }));
+    const chips = h('div', { class: 'chips' });
+    PTS.forEach(p => {
+      let cls = 'chip';
+      if (shown) cls += gold.has(p) ? (picked.has(p) ? ' hit' : ' miss') : (picked.has(p) ? ' extra' : '');
+      const btn = h('button', { type: 'button', class: cls, 'aria-pressed': shown ? null : String(picked.has(p)), text: p });
+      btn.disabled = shown;
+      if (!shown) btn.addEventListener('click', () => { picked.has(p) ? picked.delete(p) : picked.add(p); render(); });
+      bindTip(btn, () => '<b>' + esc(p) + '</b><br>' + esc(PT_DEF[p]));
+      chips.append(btn);
+    });
+    panel.append(chips);
+    if (!shown) {
+      const rv = h('button', { class: 'seg', type: 'button', style: 'margin-top:8px' }, picked.size ? 'Reveal the rest' : 'Pick at least one technique');
+      rv.disabled = !picked.size;
+      rv.addEventListener('click', () => { shown = true; render(); });
+      panel.append(rv);
+    } else {
+      const hit = [...gold].filter(p => picked.has(p)).length;
+      const extra = [...picked].filter(p => !gold.has(p)).length;
+      panel.append(h('div', { class: 'fb' },
+        'You picked ' + hit + ' of the ' + gold.size + ' techniques used after turn ' + b + ' (recall ' + Math.round(hit / gold.size * 100) + '%). ' +
+        (extra ? extra + ' of your ' + picked.size + ' picks did not appear.' : 'None of your picks were wrong.')));
+      panel.append(h('p', { class: 'small', style: 'margin:12px 0 0', text: 'Filled: used and picked. Dashed: used but not picked. Struck through: picked but not used.' }));
+      const rb = h('button', { class: 'seg', type: 'button', style: 'margin-top:12px' }, 'Try again');
+      rb.addEventListener('click', () => { picked = new Set(); shown = false; render(); });
+      panel.append(rb);
+    }
+  }
+  render();
+})();
+
+/* ---------- Figure 9: action prediction results ---------- */
+(function () {
+  const root = document.getElementById('fig-t2res');
+  const MODELS = ['GPT-5-chat', 'GPT-4o-mini', 'Claude-Sonnet-4.5', 'DeepSeek-V3.2', 'Llama-3.3-70B'];
+  const U = { ahit: [71.84, 65.15, 79.36, 75.80, 74.80], pthit: [58.23, 57.55, 53.76, 60.43, 55.59], prec: [.7323, .7166, .7052, .5377, .6732], bert: [.8603, .8593, .8526, .8439, .8527], rouge: [.1508, .1446, .1343, .1134, .1379] };
+  const L = { ahit: [57.53, 40.45, 63.93, 63.57, 52.52], pthit: [50.91, 45.63, 43.22, 49.67, 46.43], prec: [.6673, .5963, .7345, .7121, .6918], bert: [.8680, .8740, .8661, .8567, .8686], rouge: [.1865, .2075, .1896, .1588, .1976] };
+  const M = {
+    ahit: ['Action HitRate (%)', 30, 90, [30, 40, 50, 60, 70, 80, 90], v => v.toFixed(2), v => String(v)],
+    pthit: ['PT HitRate (%)', 40, 65, [40, 45, 50, 55, 60, 65], v => v.toFixed(2), v => String(v)],
+    prec: ['Precision', .5, .8, [.5, .55, .6, .65, .7, .75, .8], v => v.toFixed(4), v => v.toFixed(2)],
+    bert: ['BERTScore', .84, .88, [.84, .85, .86, .87, .88], v => v.toFixed(4), v => v.toFixed(2)],
+    rouge: ['ROUGE-L', .1, .22, [.1, .12, .14, .16, .18, .2, .22], v => v.toFixed(4), v => v.toFixed(2)]
+  };
+  let m = 'ahit';
+  const legend = h('div', { class: 'legend' },
+    h('span', null, h('i', { style: 'background:var(--s2)' }), 'Unlimited'),
+    h('span', null, h('i', { style: 'background:var(--s1)' }), 'Limited (told how many actions remain)'));
+  const note = h('p', { class: 'small', style: 'margin:10px 0 0' });
+  const host = h('div');
+  root.append(segGroup('Metric', [{ key: 'ahit', label: 'Action HitRate' }, { key: 'pthit', label: 'PT HitRate' }, { key: 'prec', label: 'Precision' }, { key: 'bert', label: 'BERTScore' }, { key: 'rouge', label: 'ROUGE-L' }], m, k => { m = k; render(); }), legend, host, note);
+  const head = ['Model', 'Setting', 'Action HitRate', 'PT HitRate', 'BERTScore', 'ROUGE-L', 'Precision'];
+  const rows = [];
+  MODELS.forEach((mm, i) => {
+    rows.push([mm, 'Unlimited', U.ahit[i].toFixed(2), U.pthit[i].toFixed(2), U.bert[i].toFixed(4), U.rouge[i].toFixed(4), U.prec[i].toFixed(4)]);
+    rows.push([mm, 'Limited', L.ahit[i].toFixed(2), L.pthit[i].toFixed(2), L.bert[i].toFixed(4), L.rouge[i].toFixed(4), L.prec[i].toFixed(4)]);
+  });
+  root.append(tableView(head, rows, [2, 3, 4, 5, 6]));
+  function render() {
+    const [name, min, max, ticks, fmt, tfmt] = M[m];
+    const rs = MODELS.map((mm, i) => ({
+      label: mm, a: U[m][i], b: L[m][i],
+      tip: '<b>' + esc(mm) + '</b> · ' + name + '<br>Unlimited: ' + fmt(U[m][i]) + '<br>Limited: ' + fmt(L[m][i])
+    })).sort((x, y) => y.a - x.a);
+    dumbbell(host, rs, { min: min, max: max, ticks: ticks, fmt: tfmt, ca: 'var(--s2)', cb: 'var(--s1)', direct: ['Unlimited', 'Limited'] });
+    const up = MODELS.filter((_, i) => L[m][i] > U[m][i]).length;
+    note.textContent = name + ': Limited is ' + (up === 5 ? 'higher than Unlimited for all five models.' : up === 0 ? 'lower than Unlimited for all five models.' : 'higher than Unlimited for ' + up + ' of five models.') + ' The axis does not start at zero.';
+  }
+  render();
+})();
+
+/* ---------- nav highlight, BibTeX copy ---------- */
+(function () {
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const byId = Object.fromEntries(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { links.forEach(a => a.classList.remove('on')); const a = byId[e.target.id]; if (a) a.classList.add('on'); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('main section').forEach(s => io.observe(s));
+  const btn = document.getElementById('copy-bib');
+  btn.addEventListener('click', () => {
+    const txt = document.getElementById('bibtex').textContent;
+    const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => { btn.textContent = 'Select and copy'; });
+    else btn.textContent = 'Select and copy';
+  });
+})();
+})();
+</script>
+</body>
+</html>
