@@ -1,6 +1,6 @@
 # PreScam
 
-Code and demo data for **PreScam: A Benchmark for Predicting Scam Progression from Early Conversations** (COLM 2026) [[arXiv](https://arxiv.org/abs/2605.12243)].
+Code for **PreScam: A Benchmark for Predicting Scam Progression from Early Conversations** (COLM 2026) [[arXiv](https://arxiv.org/abs/2605.12243)].
 
 PreScam contains 11,573 real-world scam conversations across 20 scam categories. Each conversation is structured into three stages, *Initial Contact*, *Engagement*, and *Termination*, and every scammer action is annotated with psychological techniques (PTs). The benchmark defines two tasks:
 
@@ -9,12 +9,18 @@ PreScam contains 11,573 real-world scam conversations across 20 scam categories.
 
 ## Data
 
-`data/demo.json` contains 100 example instances. The full dataset is available on request; see [`data/README.md`](data/README.md).
+The dataset is on Hugging Face: [Sweson/PreScam](https://huggingface.co/datasets/Sweson/PreScam). From the repository root, download it into `data/`:
+
+```bash
+hf download Sweson/PreScam --repo-type dataset --include "data/*" --local-dir .
+```
+
+The `description` field (the victim's original narrative) has been replaced with a placeholder, but `scam_id` is kept, so researchers can collect the original reports from BBB Scam Tracker and match them by `scam_id`. See [`data/README.md`](data/README.md) for the file layout and fields.
 
 ## Repository structure
 
 ```
-data/                     demo data, PT taxonomy, data access instructions
+data/                     PT taxonomy; download the dataset here
 termination_prediction/   real-time termination prediction (classical, neural, and LLM baselines)
 action_prediction/        boundary classifier + zero-shot LLM action prediction and judge-based evaluation
 ```
@@ -39,7 +45,7 @@ Methods: `position_only`, `tfidf`, `mlp_tfidf`, `mlp_embed`, `lstm`, `transforme
 
 ## Scammer Action Prediction
 
-Requires the full train/val/test splits and the turn-level labels (see `data/README.md`).
+Reads `data/train.json`, `data/val.json`, `data/test.json` and the matching turn-level boundary labels (`data/{train,val,test}_llm_labels.jsonl`, one JSON object per line with `scam_id`, `total_turns`, `detected_turn`). These files are not part of the dataset release; create them from `prescam_full.json` first (the paper uses an 8:1:1 split).
 
 ```bash
 cd action_prediction

@@ -1,6 +1,6 @@
 data:
-  # Paths are relative to action_prediction/. The full splits are available on
-  # request (see data/README.md).
+  # Paths are relative to action_prediction/. These split and label files are
+  # not part of the dataset release; create them first (see data/README.md).
   train_path: ../data/train.json
   val_path: ../data/val.json
   test_path: ../data/test.json

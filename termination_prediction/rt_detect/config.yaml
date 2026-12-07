@@ -1,6 +1,6 @@
-# Path is relative to termination_prediction/. Replace with the full dataset
-# (available on request, see data/README.md) to reproduce the paper.
-input: ../data/demo.json
+# Path is relative to termination_prediction/. Download the data first
+# (see data/README.md).
+input: ../data/prescam_full.json
 
 output_dir: rt_detect/results
 
