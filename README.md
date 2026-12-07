@@ -1,6 +1,11 @@
 # PreScam
 
-Code for **PreScam: A Benchmark for Predicting Scam Progression from Early Conversations** (COLM 2026) [[arXiv](https://arxiv.org/abs/2605.12243)].
+[![arXiv](https://img.shields.io/badge/arXiv-2605.12243-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2605.12243)
+<!-- TODO: replace # with the project page URL -->
+[![Project Page](https://img.shields.io/badge/Project-Page-4285F4?logo=googlechrome&logoColor=white)](#)
+[![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset-FFD21E)](https://huggingface.co/datasets/Sweson/PreScam)
+
+Code for **PreScam: A Benchmark for Predicting Scam Progression from Early Conversations** (COLM 2026).
 
 PreScam contains 11,573 real-world scam conversations across 20 scam categories. Each conversation is structured into three stages, *Initial Contact*, *Engagement*, and *Termination*, and every scammer action is annotated with psychological techniques (PTs). The benchmark defines two tasks:
 
