@@ -18,7 +18,7 @@ data/
   pt_definitions.json   # PT taxonomy
 ```
 
-Real-time termination prediction reads `prescam_full.json`. Scammer action prediction reads `train.json`, `val.json`, `test.json` and the matching `{train,val,test}_llm_labels.jsonl` turn-level boundary labels (`scam_id`, `total_turns`, `detected_turn` per line). These are not part of the release; create them from `prescam_full.json` first (the paper uses an 8:1:1 split).
+Real-time termination prediction reads `prescam_full.json`. Scammer action prediction reads `train.json`, `val.json` and `test.json` in the same format. These are not part of the release, so split `prescam_full.json` first (the paper uses an 8:1:1 split).
 
 ## Format
 
@@ -35,5 +35,6 @@ Each data file is a list of instances with these fields:
 | `num_engagement_rounds` | Number of engagement turns |
 | `scammed` | 1 if the scammer succeeded, else 0 |
 | `scammed_reason` | Explanation of the `scammed` label |
+| `detected_turn` | Boundary label for scammer action prediction: the first engagement turn (1-based) by which GPT-4o-mini judged the conversation to already look like a scam |
 
 PT labels use the 9-label taxonomy in `pt_definitions.json`.

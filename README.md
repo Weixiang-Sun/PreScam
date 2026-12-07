@@ -50,7 +50,7 @@ Methods: `position_only`, `tfidf`, `mlp_tfidf`, `mlp_embed`, `lstm`, `transforme
 
 ## Scammer Action Prediction
 
-Reads `data/train.json`, `data/val.json`, `data/test.json` and the matching turn-level boundary labels (`data/{train,val,test}_llm_labels.jsonl`, one JSON object per line with `scam_id`, `total_turns`, `detected_turn`). These files are not part of the dataset release; create them from `prescam_full.json` first (the paper uses an 8:1:1 split).
+Reads `data/train.json`, `data/val.json` and `data/test.json`, each in the same format as `prescam_full.json`; the boundary classifier is trained on the `detected_turn` field. These split files are not part of the dataset release, so split `prescam_full.json` first (the paper uses an 8:1:1 split).
 
 ```bash
 cd action_prediction

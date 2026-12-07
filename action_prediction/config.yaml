@@ -1,16 +1,13 @@
 data:
-  # Paths are relative to action_prediction/. These split and label files are
-  # not part of the dataset release; create them first (see data/README.md).
+  # Paths are relative to action_prediction/. These split files are not part
+  # of the dataset release; split prescam_full.json first (see data/README.md).
+  # The boundary classifier is trained on each record's `detected_turn` field.
   train_path: ../data/train.json
   val_path: ../data/val.json
   test_path: ../data/test.json
   use_initial_contact: true
   use_scammer_action: true
   use_victim_action: false
-  # Turn-level GPT-4o-mini labels used to train the boundary classifier
-  train_labels_path: ../data/train_llm_labels.jsonl
-  val_labels_path: ../data/val_llm_labels.jsonl
-  test_labels_path: ../data/test_llm_labels.jsonl
 
 model:
   name: roberta-base
